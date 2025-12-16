@@ -3,11 +3,13 @@
 import { useState } from 'react';
 import { useMediaRecorder } from '@/lib/useMediaRecorder';
 import { VideoPreview } from './VideoPreview';
+import { TrimControls } from './TrimControls';
 
 export function RecordingPage() {
   const { isRecording, recordedBlob, error, startRecording, stopRecording } = useMediaRecorder();
   const [showPreview, setShowPreview] = useState(false);
   const [videoDuration, setVideoDuration] = useState<number | null>(null);
+  const [isTrimming, setIsTrimming] = useState(false);
 
   const handleStartRecording = async () => {
     await startRecording();
@@ -59,13 +61,32 @@ export function RecordingPage() {
 
       {/* Preview Section */}
       {showPreview && recordedBlob && (
-        <div className="bg-white rounded-lg shadow p-6">
-          <h2 className="text-xl font-bold mb-4">Preview</h2>
-          <VideoPreview
-            blob={recordedBlob}
-            onDurationChange={setVideoDuration}
-          />
-          <p className="text-gray-600 mt-4">
+        <div className="bg-white rounded-lg shadow p-6 space-y-6">
+          <div>
+            <h2 className="text-xl font-bold mb-4">Preview</h2>
+            <VideoPreview
+              blob={recordedBlob}
+              onDurationChange={setVideoDuration}
+            />
+          </div>
+
+          {/* Trim Controls */}
+          {videoDuration !== null && (
+            <div className="border-t pt-6">
+              <TrimControls
+                videoDuration={videoDuration}
+                onTrim={(start, end) => {
+                  setIsTrimming(true);
+                  // Trimming will be implemented in task 5
+                  console.log(`Trimming from ${start} to ${end}`);
+                  setIsTrimming(false);
+                }}
+                isLoading={isTrimming}
+              />
+            </div>
+          )}
+
+          <p className="text-gray-600">
             Video recorded successfully. Ready for trimming and upload.
           </p>
         </div>

@@ -143,10 +143,25 @@ export default function SharePage() {
           />
         </div>
 
-        {/* View Count */}
-        <div className="flex items-center justify-between p-4 bg-gray-100 rounded-lg">
-          <span className="text-gray-700 font-medium">Views:</span>
-          <span className="text-lg font-bold text-gray-900">{video.viewCount}</span>
+        {/* Analytics */}
+        <div className="space-y-4">
+          <div className="flex items-center justify-between p-4 bg-gray-100 rounded-lg">
+            <span className="text-gray-700 font-medium">Views:</span>
+            <span className="text-lg font-bold text-gray-900">{video.viewCount}</span>
+          </div>
+
+          {video.completionPercentages.length > 0 && (
+            <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg border border-blue-200">
+              <span className="text-gray-700 font-medium">Average Watch Completion:</span>
+              <span className="text-lg font-bold text-blue-900">
+                {Math.round(
+                  video.completionPercentages.reduce((a, b) => a + b, 0) /
+                    video.completionPercentages.length
+                )}
+                %
+              </span>
+            </div>
+          )}
         </div>
 
         {/* Video Info */}

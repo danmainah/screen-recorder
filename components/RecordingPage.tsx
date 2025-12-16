@@ -6,6 +6,7 @@ import { VideoPreview } from './VideoPreview';
 import { TrimControls } from './TrimControls';
 
 import { trimVideo } from '@/lib/ffmpegTrim';
+import { ExportButton } from './ExportButton';
 
 export function RecordingPage() {
   const { isRecording, recordedBlob, error, startRecording, stopRecording } = useMediaRecorder();
@@ -120,15 +121,18 @@ export function RecordingPage() {
                 blob={trimmedBlob}
                 onDurationChange={setTrimmedDuration}
               />
-              <button
-                onClick={() => {
-                  setTrimmedBlob(null);
-                  setTrimError(null);
-                }}
-                className="px-4 py-2 bg-gray-600 text-white rounded-lg font-medium hover:bg-gray-700"
-              >
-                Trim Again
-              </button>
+              <div className="flex gap-4">
+                <ExportButton blob={trimmedBlob} />
+                <button
+                  onClick={() => {
+                    setTrimmedBlob(null);
+                    setTrimError(null);
+                  }}
+                  className="px-4 py-2 bg-gray-600 text-white rounded-lg font-medium hover:bg-gray-700"
+                >
+                  Trim Again
+                </button>
+              </div>
             </div>
           )}
 

@@ -5,11 +5,16 @@ import { useMediaRecorder } from '@/lib/useMediaRecorder';
 import { VideoPreview } from './VideoPreview';
 import { TrimControls } from './TrimControls';
 
+import { trimVideo } from '@/lib/ffmpegTrim';
+
 export function RecordingPage() {
   const { isRecording, recordedBlob, error, startRecording, stopRecording } = useMediaRecorder();
   const [showPreview, setShowPreview] = useState(false);
   const [videoDuration, setVideoDuration] = useState<number | null>(null);
   const [isTrimming, setIsTrimming] = useState(false);
+  const [trimError, setTrimError] = useState<string | null>(null);
+  const [trimmedBlob, setTrimmedBlob] = useState<Blob | null>(null);
+  const [trimmedDuration, setTrimmedDuration] = useState<number | null>(null);
 
   const handleStartRecording = async () => {
     await startRecording();
@@ -18,6 +23,27 @@ export function RecordingPage() {
   const handleStopRecording = () => {
     stopRecording();
     setShowPreview(true);
+    setTrimmedBlob(null);
+    setTrimError(null);
+  };
+
+  const handleTrim = async (startTime: number, endTime: number) => {
+    if (!recordedBlob) return;
+
+    try {
+      setIsTrimming(true);
+      setTrimError(null);
+
+      const trimmed = await trimVideo(recordedBlob, startTime, endTime);
+      setTrimmedBlob(trimmed);
+      setTrimmedDuration(endTime - startTime);
+    } catch (err) {
+      setTrimError(
+        err instanceof Error ? err.message : 'Failed to trim video'
+      );
+    } finally {
+      setIsTrimming(false);
+    }
   };
 
   return (
@@ -71,18 +97,38 @@ export function RecordingPage() {
           </div>
 
           {/* Trim Controls */}
-          {videoDuration !== null && (
+          {videoDuration !== null && !trimmedBlob && (
             <div className="border-t pt-6">
               <TrimControls
                 videoDuration={videoDuration}
-                onTrim={(start, end) => {
-                  setIsTrimming(true);
-                  // Trimming will be implemented in task 5
-                  console.log(`Trimming from ${start} to ${end}`);
-                  setIsTrimming(false);
-                }}
+                onTrim={handleTrim}
                 isLoading={isTrimming}
               />
+              {trimError && (
+                <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700">
+                  {trimError}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Trimmed Video Preview */}
+          {trimmedBlob && (
+            <div className="border-t pt-6 space-y-4">
+              <h2 className="text-xl font-bold">Trimmed Video</h2>
+              <VideoPreview
+                blob={trimmedBlob}
+                onDurationChange={setTrimmedDuration}
+              />
+              <button
+                onClick={() => {
+                  setTrimmedBlob(null);
+                  setTrimError(null);
+                }}
+                className="px-4 py-2 bg-gray-600 text-white rounded-lg font-medium hover:bg-gray-700"
+              >
+                Trim Again
+              </button>
             </div>
           )}
 

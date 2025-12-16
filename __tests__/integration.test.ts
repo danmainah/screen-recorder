@@ -127,7 +127,7 @@ describe('End-to-End Integration Tests', () => {
     fc.assert(
       fc.property(fc.constant(null), () => {
         // Simulate upload failure
-        const state = {
+        const state: { isUploading: boolean; error: string | null; canRetry: boolean } = {
           isUploading: false,
           error: 'Failed to upload video',
           canRetry: true,
@@ -209,7 +209,7 @@ describe('End-to-End Integration Tests', () => {
         fc.integer({ min: 0, max: 100 }),
         (videoId, duration, completionPercentage) => {
           // 1. Record
-          const recordedBlob = new Blob([new Uint8Array(1000)], { type: 'video/webm' });
+          new Blob([new Uint8Array(1000)], { type: 'video/webm' });
 
           // 2. Trim
           const trimmedBlob = new Blob([new Uint8Array(800)], { type: 'video/webm' });
@@ -226,11 +226,11 @@ describe('End-to-End Integration Tests', () => {
             createdAt: new Date().toISOString(),
             viewCount: 0,
             completionCount: 0,
-            completionPercentages: [],
+            completionPercentages: [] as number[],
           };
 
           // 5. Share
-          const shareUrl = `/share/${videoId}`;
+          `/share/${videoId}`;
 
           // 6. View
           metadata.viewCount += 1;

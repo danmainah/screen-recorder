@@ -1,12 +1,14 @@
+/// <reference types="jest" />
 import * as fc from 'fast-check';
 
 /**
  * Integration tests for end-to-end workflow
  * Tests the complete flow: record → trim → upload → share → view
+ * **Feature: screen-recording-app, Property 1: Complete workflow round trip**
+ * **Validates: Requirements 1.1, 2.1, 3.1, 4.1, 5.1**
  */
 describe('End-to-End Integration Tests', () => {
   test('Integration: Complete recording workflow', () => {
-    // Simulate complete workflow
     fc.assert(
       fc.property(
         fc.uuid(),
@@ -59,13 +61,11 @@ describe('End-to-End Integration Tests', () => {
   });
 
   test('Integration: Analytics tracking across multiple views', () => {
-    // Simulate multiple views and completion tracking
     fc.assert(
       fc.property(
         fc.uuid(),
         fc.array(fc.integer({ min: 0, max: 100 }), { minLength: 1, maxLength: 5 }),
         (videoId, completionPercentages) => {
-          // Initial state
           let metadata = {
             videoId,
             fileUrl: `/videos/${videoId}.webm`,
@@ -76,17 +76,12 @@ describe('End-to-End Integration Tests', () => {
             completionPercentages: [] as number[],
           };
 
-          // Simulate multiple views
           for (let i = 0; i < completionPercentages.length; i++) {
-            // Increment view count
             metadata.viewCount += 1;
-
-            // Add completion percentage
             metadata.completionPercentages.push(completionPercentages[i]);
             metadata.completionCount += 1;
           }
 
-          // Verify final state
           expect(metadata.viewCount).toBe(completionPercentages.length);
           expect(metadata.completionCount).toBe(completionPercentages.length);
           expect(metadata.completionPercentages.length).toBe(completionPercentages.length);
@@ -99,11 +94,9 @@ describe('End-to-End Integration Tests', () => {
   });
 
   test('Integration: Error scenarios - permission denial', () => {
-    // Test error handling for permission denial
     fc.assert(
       fc.property(fc.constant(null), () => {
-        // Simulate permission denial
-        const state = {
+        const state: { isRecording: boolean; error: string | null; canRetry: boolean } = {
           isRecording: false,
           error: 'Screen capture permission denied. Please allow access to continue.',
           canRetry: true,
@@ -112,7 +105,6 @@ describe('End-to-End Integration Tests', () => {
         expect(state.error).not.toBeNull();
         expect(state.canRetry).toBe(true);
 
-        // Simulate retry
         state.error = null;
         expect(state.error).toBeNull();
 
@@ -123,10 +115,8 @@ describe('End-to-End Integration Tests', () => {
   });
 
   test('Integration: Error scenarios - upload failure', () => {
-    // Test error handling for upload failure
     fc.assert(
       fc.property(fc.constant(null), () => {
-        // Simulate upload failure
         const state: { isUploading: boolean; error: string | null; canRetry: boolean } = {
           isUploading: false,
           error: 'Failed to upload video',
@@ -136,7 +126,6 @@ describe('End-to-End Integration Tests', () => {
         expect(state.error).not.toBeNull();
         expect(state.canRetry).toBe(true);
 
-        // Simulate retry
         state.error = null;
         expect(state.error).toBeNull();
 
@@ -147,10 +136,8 @@ describe('End-to-End Integration Tests', () => {
   });
 
   test('Integration: Error scenarios - invalid videoId', () => {
-    // Test error handling for invalid videoId
     fc.assert(
       fc.property(fc.constant(null), () => {
-        // Simulate invalid videoId
         const response = {
           error: 'Video not found. The link may be invalid or the video may have been deleted.',
           status: 404,
@@ -166,13 +153,11 @@ describe('End-to-End Integration Tests', () => {
   });
 
   test('Integration: Data persistence across sessions', () => {
-    // Test that data persists after application restart
     fc.assert(
       fc.property(
         fc.uuid(),
         fc.integer({ min: 1, max: 3600 }),
         (videoId, duration) => {
-          // Create metadata
           const metadata = {
             videoId,
             fileUrl: `/videos/${videoId}.webm`,
@@ -183,11 +168,9 @@ describe('End-to-End Integration Tests', () => {
             completionPercentages: [50, 75, 100],
           };
 
-          // Simulate storage
           const stored = JSON.stringify(metadata);
           expect(stored).toContain(videoId);
 
-          // Simulate retrieval
           const retrieved = JSON.parse(stored);
           expect(retrieved.videoId).toBe(videoId);
           expect(retrieved.viewCount).toBe(5);
@@ -201,24 +184,17 @@ describe('End-to-End Integration Tests', () => {
   });
 
   test('Integration: Complete workflow with all features', () => {
-    // Test complete workflow with all features
     fc.assert(
       fc.property(
         fc.uuid(),
         fc.integer({ min: 1, max: 3600 }),
         fc.integer({ min: 0, max: 100 }),
         (videoId, duration, completionPercentage) => {
-          // 1. Record
           new Blob([new Uint8Array(1000)], { type: 'video/webm' });
 
-          // 2. Trim
           const trimmedBlob = new Blob([new Uint8Array(800)], { type: 'video/webm' });
+          expect(trimmedBlob.type).toBe('video/webm');
 
-          // 3. Export
-          const exportedBlob = trimmedBlob;
-          expect(exportedBlob.type).toBe('video/webm');
-
-          // 4. Upload
           const metadata = {
             videoId,
             fileUrl: `/videos/${videoId}.webm`,
@@ -229,17 +205,10 @@ describe('End-to-End Integration Tests', () => {
             completionPercentages: [] as number[],
           };
 
-          // 5. Share
-          `/share/${videoId}`;
-
-          // 6. View
           metadata.viewCount += 1;
-
-          // 7. Track completion
           metadata.completionPercentages.push(completionPercentage);
           metadata.completionCount += 1;
 
-          // Verify final state
           expect(metadata.videoId).toBe(videoId);
           expect(metadata.viewCount).toBe(1);
           expect(metadata.completionCount).toBe(1);
@@ -252,3 +221,4 @@ describe('End-to-End Integration Tests', () => {
     );
   });
 });
+

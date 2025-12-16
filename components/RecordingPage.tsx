@@ -2,10 +2,12 @@
 
 import { useState } from 'react';
 import { useMediaRecorder } from '@/lib/useMediaRecorder';
+import { VideoPreview } from './VideoPreview';
 
 export function RecordingPage() {
   const { isRecording, recordedBlob, error, startRecording, stopRecording } = useMediaRecorder();
   const [showPreview, setShowPreview] = useState(false);
+  const [videoDuration, setVideoDuration] = useState<number | null>(null);
 
   const handleStartRecording = async () => {
     await startRecording();
@@ -59,12 +61,11 @@ export function RecordingPage() {
       {showPreview && recordedBlob && (
         <div className="bg-white rounded-lg shadow p-6">
           <h2 className="text-xl font-bold mb-4">Preview</h2>
-          <video
-            src={URL.createObjectURL(recordedBlob)}
-            controls
-            className="w-full bg-black rounded-lg mb-4"
+          <VideoPreview
+            blob={recordedBlob}
+            onDurationChange={setVideoDuration}
           />
-          <p className="text-gray-600">
+          <p className="text-gray-600 mt-4">
             Video recorded successfully. Ready for trimming and upload.
           </p>
         </div>

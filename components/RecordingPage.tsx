@@ -7,6 +7,7 @@ import { TrimControls } from './TrimControls';
 
 import { trimVideo } from '@/lib/ffmpegTrim';
 import { ExportButton } from './ExportButton';
+import { uploadVideo } from '@/lib/uploadVideo';
 
 export function RecordingPage() {
   const { isRecording, recordedBlob, error, startRecording, stopRecording } = useMediaRecorder();
@@ -16,6 +17,9 @@ export function RecordingPage() {
   const [trimError, setTrimError] = useState<string | null>(null);
   const [trimmedBlob, setTrimmedBlob] = useState<Blob | null>(null);
   const [trimmedDuration, setTrimmedDuration] = useState<number | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [shareLink, setShareLink] = useState<string | null>(null);
 
   const handleStartRecording = async () => {
     await startRecording();
@@ -44,6 +48,33 @@ export function RecordingPage() {
       );
     } finally {
       setIsTrimming(false);
+    }
+  };
+
+  const handleUpload = async () => {
+    if (!trimmedBlob) return;
+
+    try {
+      setIsUploading(true);
+      setUploadError(null);
+      setShareLink(null);
+
+      const result = await uploadVideo(trimmedBlob);
+      setShareLink(result.shareUrl);
+    } catch (err) {
+      setUploadError(
+        err instanceof Error ? err.message : 'Failed to upload video'
+      );
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  const copyShareLink = () => {
+    if (shareLink) {
+      const fullUrl = `${window.location.origin}${shareLink}`;
+      navigator.clipboard.writeText(fullUrl);
+      alert('Share link copied to clipboard!');
     }
   };
 
@@ -114,7 +145,7 @@ export function RecordingPage() {
           )}
 
           {/* Trimmed Video Preview */}
-          {trimmedBlob && (
+          {trimmedBlob && !shareLink && (
             <div className="border-t pt-6 space-y-4">
               <h2 className="text-xl font-bold">Trimmed Video</h2>
               <VideoPreview
@@ -123,6 +154,13 @@ export function RecordingPage() {
               />
               <div className="flex gap-4">
                 <ExportButton blob={trimmedBlob} />
+                <button
+                  onClick={handleUpload}
+                  disabled={isUploading}
+                  className="px-6 py-2 bg-purple-600 text-white rounded-lg font-medium hover:bg-purple-700 disabled:bg-gray-400 disabled:cursor-not-allowed"
+                >
+                  {isUploading ? 'Uploading...' : 'Upload Video'}
+                </button>
                 <button
                   onClick={() => {
                     setTrimmedBlob(null);
@@ -133,6 +171,51 @@ export function RecordingPage() {
                   Trim Again
                 </button>
               </div>
+
+              {uploadError && (
+                <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-red-700">
+                  <p className="font-medium mb-2">{uploadError}</p>
+                  <button
+                    onClick={handleUpload}
+                    disabled={isUploading}
+                    className="text-sm underline hover:no-underline"
+                  >
+                    Retry Upload
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Share Link Section */}
+          {shareLink && (
+            <div className="border-t pt-6 space-y-4 bg-green-50 p-6 rounded-lg">
+              <h2 className="text-xl font-bold text-green-900">Video Uploaded Successfully!</h2>
+              <p className="text-green-800">Your video is ready to share:</p>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={`${window.location.origin}${shareLink}`}
+                  readOnly
+                  className="flex-1 px-4 py-2 border border-green-300 rounded-lg bg-white text-gray-700"
+                />
+                <button
+                  onClick={copyShareLink}
+                  className="px-4 py-2 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700"
+                >
+                  Copy Link
+                </button>
+              </div>
+              <button
+                onClick={() => {
+                  setShareLink(null);
+                  setTrimmedBlob(null);
+                  setShowPreview(false);
+                }}
+                className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700"
+              >
+                Record Another Video
+              </button>
             </div>
           )}
 

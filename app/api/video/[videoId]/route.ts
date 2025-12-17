@@ -3,13 +3,13 @@ import { getVideo, incrementViewCount, getDatabase } from '@/lib/db';
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { videoId: string } }
+  { params }: { params: Promise<{ videoId: string }> }
 ) {
   try {
     // Initialize database
     getDatabase();
 
-    const { videoId } = params;
+    const { videoId } = await params;
 
     // Get video metadata
     const video = getVideo(videoId);

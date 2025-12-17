@@ -170,3 +170,12 @@ export function getAllVideos(): VideoMetadata[] {
     completionPercentages: JSON.parse(row.completionPercentages || '[]'),
   }));
 }
+
+/**
+ * Delete video by ID
+ */
+export function deleteVideo(videoId: string): void {
+  const db = getDatabase();
+  const stmt = db.prepare('DELETE FROM videos WHERE videoId = ?');
+  stmt.run(videoId);
+}

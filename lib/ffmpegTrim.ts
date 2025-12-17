@@ -1,4 +1,5 @@
-import { FFmpeg, fetchFile } from '@ffmpeg/ffmpeg';
+import { FFmpeg } from '@ffmpeg/ffmpeg';
+import { fetchFile } from '@ffmpeg/util';
 
 let ffmpeg: FFmpeg | null = null;
 
@@ -6,13 +7,13 @@ let ffmpeg: FFmpeg | null = null;
  * Initialize FFmpeg instance
  */
 async function initFFmpeg(): Promise<FFmpeg> {
-  if (ffmpeg && ffmpeg.isLoaded()) {
+  if (ffmpeg && ffmpeg.loaded) {
     return ffmpeg;
   }
 
   ffmpeg = new FFmpeg();
 
-  if (!ffmpeg.isLoaded()) {
+  if (!ffmpeg.loaded) {
     await ffmpeg.load();
   }
 
@@ -61,7 +62,7 @@ export async function trimVideo(
     await ff.deleteFile(outputFileName);
 
     // Create blob from output
-    const trimmedBlob = new Blob([data.buffer], { type: 'video/webm' });
+    const trimmedBlob = new Blob([new Uint8Array(data as any)], { type: 'video/webm' });
 
     return trimmedBlob;
   } catch (error) {
@@ -74,5 +75,5 @@ export async function trimVideo(
  * Get FFmpeg status
  */
 export function isFFmpegReady(): boolean {
-  return ffmpeg !== null && ffmpeg.isLoaded();
+  return ffmpeg !== null && ffmpeg.loaded;
 }

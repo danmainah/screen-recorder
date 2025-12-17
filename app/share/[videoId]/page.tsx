@@ -99,9 +99,9 @@ export default function SharePage() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
+      <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-slate-950 via-green-950 to-slate-950 px-4">
         <div className="text-center">
-          <p className="text-gray-600">Loading video...</p>
+          <p className="text-emerald-200">Loading video...</p>
         </div>
       </div>
     );
@@ -109,9 +109,9 @@ export default function SharePage() {
 
   if (error) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
+      <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-slate-950 via-green-950 to-slate-950 px-4">
         <div className="text-center">
-          <p className="text-red-600 font-medium">{error}</p>
+          <p className="text-red-400 font-medium text-sm sm:text-base">{error}</p>
         </div>
       </div>
     );
@@ -119,61 +119,63 @@ export default function SharePage() {
 
   if (!video) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
+      <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-slate-950 via-green-950 to-slate-950 px-4">
         <div className="text-center">
-          <p className="text-gray-600">Video not found</p>
+          <p className="text-emerald-200">Video not found</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="max-w-2xl mx-auto p-6">
-      <h1 className="text-3xl font-bold mb-8">Shared Video</h1>
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-green-950 to-slate-950 px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-16">
+      <div className="max-w-2xl mx-auto">
+        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-emerald-50 mb-6 sm:mb-8">Shared Video</h1>
 
-      <div className="bg-white rounded-lg shadow p-6 space-y-6">
-        {/* Video Player */}
-        <div className="bg-black rounded-lg overflow-hidden">
-          <video
-            src={video.fileUrl}
-            controls
-            className="w-full"
-            onTimeUpdate={handleVideoTimeUpdate}
-            onEnded={handleVideoEnd}
-          />
-        </div>
-
-        {/* Analytics */}
-        <div className="space-y-4">
-          <div className="flex items-center justify-between p-4 bg-gray-100 rounded-lg">
-            <span className="text-gray-700 font-medium">Views:</span>
-            <span className="text-lg font-bold text-gray-900">{video.viewCount}</span>
+        <div className="bg-gradient-to-br from-green-900/30 to-emerald-900/20 rounded-lg sm:rounded-2xl shadow-2xl p-4 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 border border-green-700/50 backdrop-blur-sm">
+          {/* Video Player */}
+          <div className="bg-black rounded-lg overflow-hidden">
+            <video
+              src={video.fileUrl}
+              controls
+              className="w-full"
+              onTimeUpdate={handleVideoTimeUpdate}
+              onEnded={handleVideoEnd}
+            />
           </div>
 
-          {video.completionPercentages.length > 0 && (
-            <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg border border-blue-200">
-              <span className="text-gray-700 font-medium">Average Watch Completion:</span>
-              <span className="text-lg font-bold text-blue-900">
-                {Math.round(
-                  video.completionPercentages.reduce((a, b) => a + b, 0) /
-                    video.completionPercentages.length
-                )}
-                %
-              </span>
+          {/* Analytics */}
+          <div className="space-y-3 sm:space-y-4">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-3 sm:p-4 bg-green-900/40 rounded-lg border border-green-700/50 backdrop-blur-sm">
+              <span className="text-emerald-200 font-medium text-sm sm:text-base mb-2 sm:mb-0">Views:</span>
+              <span className="text-lg sm:text-xl font-bold text-emerald-300">{video.viewCount}</span>
             </div>
-          )}
-        </div>
 
-        {/* Video Info */}
-        <div className="space-y-2 text-sm text-gray-600">
-          <p>
-            <span className="font-medium">Duration:</span> {Math.floor(video.duration / 60)}:
-            {String(Math.floor(video.duration % 60)).padStart(2, '0')}
-          </p>
-          <p>
-            <span className="font-medium">Uploaded:</span>{' '}
-            {new Date(video.createdAt).toLocaleDateString()}
-          </p>
+            {video.completionPercentages.length > 0 && (
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-3 sm:p-4 bg-emerald-900/40 rounded-lg border border-emerald-600/40 backdrop-blur-sm">
+                <span className="text-emerald-200 font-medium text-sm sm:text-base mb-2 sm:mb-0">Average Watch Completion:</span>
+                <span className="text-lg sm:text-xl font-bold text-emerald-300">
+                  {Math.round(
+                    video.completionPercentages.reduce((a, b) => a + b, 0) /
+                      video.completionPercentages.length
+                  )}
+                  %
+                </span>
+              </div>
+            )}
+          </div>
+
+          {/* Video Info */}
+          <div className="space-y-2 text-xs sm:text-sm text-emerald-200/70 border-t border-green-700/50 pt-4 sm:pt-6">
+            <p>
+              <span className="font-medium text-emerald-200">Duration:</span> {Math.floor(video.duration / 60)}:
+              {String(Math.floor(video.duration % 60)).padStart(2, '0')}
+            </p>
+            <p>
+              <span className="font-medium text-emerald-200">Uploaded:</span>{' '}
+              {new Date(video.createdAt).toLocaleDateString()}
+            </p>
+          </div>
         </div>
       </div>
     </div>

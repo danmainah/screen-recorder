@@ -4,6 +4,7 @@ interface UseMediaRecorderReturn {
   isRecording: boolean;
   recordedBlob: Blob | null;
   error: string | null;
+  elapsedTime: number;
   startRecording: () => Promise<void>;
   stopRecording: () => void;
 }
@@ -12,18 +13,23 @@ export function useMediaRecorder(): UseMediaRecorderReturn {
   const [isRecording, setIsRecording] = useState(false);
   const [recordedBlob, setRecordedBlob] = useState<Blob | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [elapsedTime, setElapsedTime] = useState(0);
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
+  const timerIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const startTimeRef = useRef<number | null>(null);
 
   const startRecording = useCallback(async () => {
     try {
       setError(null);
       chunksRef.current = [];
+      setElapsedTime(0);
+      startTimeRef.current = Date.now();
 
       // Request screen capture
       const screenStream = await navigator.mediaDevices.getDisplayMedia({
-        video: { cursor: 'always' },
+        video: { cursor: 'always' } as any,
         audio: false,
       });
 
@@ -83,6 +89,17 @@ export function useMediaRecorder(): UseMediaRecorderReturn {
       mediaRecorderRef.current = mediaRecorder;
       mediaRecorder.start();
       setIsRecording(true);
+
+      // Start timer
+      if (timerIntervalRef.current) {
+        clearInterval(timerIntervalRef.current);
+      }
+      timerIntervalRef.current = setInterval(() => {
+        if (startTimeRef.current) {
+          const elapsed = Math.floor((Date.now() - startTimeRef.current) / 1000);
+          setElapsedTime(elapsed);
+        }
+      }, 100);
     } catch (err) {
       if (err instanceof DOMException && err.name === 'NotAllowedError') {
         setError('Screen capture permission denied. Please allow access to continue.');
@@ -95,6 +112,12 @@ export function useMediaRecorder(): UseMediaRecorderReturn {
   const stopRecording = useCallback(() => {
     if (mediaRecorderRef.current && isRecording) {
       mediaRecorderRef.current.stop();
+      
+      // Clear timer
+      if (timerIntervalRef.current) {
+        clearInterval(timerIntervalRef.current);
+        timerIntervalRef.current = null;
+      }
     }
   }, [isRecording]);
 
@@ -102,6 +125,7 @@ export function useMediaRecorder(): UseMediaRecorderReturn {
     isRecording,
     recordedBlob,
     error,
+    elapsedTime,
     startRecording,
     stopRecording,
   };

@@ -23,7 +23,7 @@ function formatTime(seconds: number): string {
 }
 
 export function RecordingPage() {
-  const { isRecording, recordedBlob, error, elapsedTime, startRecording, stopRecording } = useMediaRecorder();
+  const { isRecording, recordedBlob, error, elapsedTime, startRecording, stopRecording, screenStream } = useMediaRecorder();
   const [showPreview, setShowPreview] = useState(false);
   const [videoDuration, setVideoDuration] = useState<number | null>(null);
   const [isTrimming, setIsTrimming] = useState(false);
@@ -124,7 +124,7 @@ export function RecordingPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-950 via-green-950 to-slate-950 px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-16">
       {/* Recording Overlay with Timer and Stop Button */}
-      <RecordingOverlay isRecording={isRecording} elapsedTime={elapsedTime} onStop={handleStopRecording} />
+      <RecordingOverlay isRecording={isRecording} elapsedTime={elapsedTime} onStop={handleStopRecording} screenStream={screenStream} />
 
       <div className="max-w-4xl mx-auto">
         {/* Header */}
@@ -152,18 +152,12 @@ export function RecordingPage() {
             </button>
           </div>
 
-          {/* Recording Indicator and Timer */}
+          {/* Recording Indicator */}
           {isRecording && (
-            <div className="space-y-4 sm:space-y-6 bg-gradient-to-br from-green-900/80 to-emerald-900/70 rounded-lg sm:rounded-xl p-4 sm:p-6 lg:p-8 border-2 border-emerald-400/60 backdrop-blur-sm">
+            <div className="bg-gradient-to-br from-green-900/80 to-emerald-900/70 rounded-lg sm:rounded-xl p-4 sm:p-6 border-2 border-emerald-400/60 backdrop-blur-sm">
               <div className="flex items-center justify-center gap-2 sm:gap-3">
                 <div className="w-3 sm:w-4 h-3 sm:h-4 bg-emerald-300 rounded-full animate-pulse shadow-lg shadow-emerald-300/70"></div>
                 <span className="text-emerald-200 font-semibold text-sm sm:text-base lg:text-lg">Recording in progress...</span>
-              </div>
-              <div className="text-center">
-                <div className="text-4xl sm:text-5xl lg:text-7xl font-mono font-bold text-transparent bg-clip-text bg-gradient-to-r from-emerald-200 via-green-300 to-emerald-400 tracking-wider drop-shadow-lg">
-                  {formatTime(elapsedTime)}
-                </div>
-                <p className="text-emerald-200/70 text-xs sm:text-sm mt-3 sm:mt-4">Keep recording or click Stop when done</p>
               </div>
             </div>
           )}

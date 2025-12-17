@@ -7,6 +7,7 @@ interface UseMediaRecorderReturn {
   elapsedTime: number;
   startRecording: () => Promise<void>;
   stopRecording: () => void;
+  screenStream: MediaStream | null;
 }
 
 export function useMediaRecorder(): UseMediaRecorderReturn {
@@ -19,6 +20,7 @@ export function useMediaRecorder(): UseMediaRecorderReturn {
   const chunksRef = useRef<Blob[]>([]);
   const timerIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const startTimeRef = useRef<number | null>(null);
+  const screenStreamRef = useRef<MediaStream | null>(null);
 
   const startRecording = useCallback(async () => {
     try {
@@ -32,6 +34,27 @@ export function useMediaRecorder(): UseMediaRecorderReturn {
         video: { cursor: 'always' } as any,
         audio: false,
       });
+
+      // Store screen stream reference
+      screenStreamRef.current = screenStream;
+
+      // Listen for when user clicks "Stop sharing" in browser UI
+      const videoTracks = screenStream.getVideoTracks();
+      if (videoTracks.length > 0) {
+        const handleTrackEnd = () => {
+          // User clicked "Stop sharing" in browser UI
+          if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+            mediaRecorderRef.current.stop();
+            
+            // Clear timer
+            if (timerIntervalRef.current) {
+              clearInterval(timerIntervalRef.current);
+              timerIntervalRef.current = null;
+            }
+          }
+        };
+        videoTracks[0].addEventListener('ended', handleTrackEnd);
+      }
 
       // Request microphone
       let audioStream: MediaStream | null = null;
@@ -128,5 +151,6 @@ export function useMediaRecorder(): UseMediaRecorderReturn {
     elapsedTime,
     startRecording,
     stopRecording,
+    screenStream: screenStreamRef.current,
   };
 }
